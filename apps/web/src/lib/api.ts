@@ -59,8 +59,8 @@ export function fetchSystemStatus(signal?: AbortSignal): Promise<SystemStatusRes
   return api<SystemStatusResponse>('/api/v1/system/status', signal ? { signal } : {});
 }
 
-export function fetchMe(): Promise<AuthResponse> {
-  return api<AuthResponse>('/api/v1/auth/me');
+export function fetchMe(signal?: AbortSignal): Promise<AuthResponse> {
+  return api<AuthResponse>('/api/v1/auth/me', signal ? { signal } : {});
 }
 
 export function login(username: string, password: string): Promise<AuthResponse> {
