@@ -1,19 +1,41 @@
+import { useEffect } from 'react';
 import { publicConfig } from '../../lib/api';
 
 export function ChatPage() {
-  const configured = Boolean(publicConfig.messengerUrl && publicConfig.messengerHomeserver);
+  const messengerUrl = publicConfig.messengerUrl;
+
+  useEffect(() => {
+    if (!messengerUrl) return;
+
+    // /chat is the portal's hand-off route: open the real Element Web app
+    // directly instead of showing a second, redundant messenger landing page.
+    window.location.replace(messengerUrl);
+  }, [messengerUrl]);
+
+  if (!messengerUrl) {
+    return (
+      <section className="panel" aria-labelledby="messenger-title">
+        <p className="eyebrow">Private Messenger</p>
+        <h1 id="messenger-title">پیام‌رسان خصوصی</h1>
+        <p>آدرس Element Web تنظیم نشده است؛ برای فعال‌شدن پیام‌رسان، مقدار VITE_MESSENGER_URL را در تنظیمات محیطی وب وارد کن.</p>
+      </section>
+    );
+  }
+
   return (
     <section className="panel" aria-labelledby="messenger-title">
       <p className="eyebrow">Private Messenger</p>
-      <h1 id="messenger-title">پیام‌رسان خصوصی</h1>
-      <p>Element Web روی Homeserver اختصاصی Synapse/ESS Community اجرا می‌شود؛ بدون Telegram API و بدون ارسال پیام به سرورهای تلگرام یا Matrix.org.</p>
-      <dl className="facts">
-        <div><dt>وضعیت</dt><dd>{configured ? 'متصل به Homeserver محلی' : 'راه‌اندازی نشده'}</dd></div>
-        <div><dt>Element Web</dt><dd dir="ltr">{publicConfig.messengerUrl ?? 'VITE_MESSENGER_URL تنظیم نشده'}</dd></div>
-        <div><dt>Homeserver</dt><dd dir="ltr">{publicConfig.messengerHomeserver ?? 'VITE_MESSENGER_HOMESERVER_URL تنظیم نشده'}</dd></div>
-        <div><dt>Federation</dt><dd>در پیکربندی محدود شده؛ خاموش‌بودن شبکه‌ای هنوز تست نشده است</dd></div>
-      </dl>
-      {configured ? <p><button type="button" onClick={() => window.location.assign(publicConfig.messengerUrl!)}>ورود به Element Web</button></p> : <p className="notice">نشانی Element و Homeserver هنوز پیکربندی نشده است.</p>}
+      <h1 id="messenger-title">در حال ورود به پیام‌رسان…</h1>
+      <p>در حال انتقال مستقیم به Element Web هستیم.</p>
+      <p>
+        <a href={messengerUrl}>اگر انتقال خودکار انجام نشد، اینجا وارد Element شو.</a>
+      </p>
+      {publicConfig.messengerHomeserver ? (
+        <p className="facts">
+          <span>Homeserver: </span>
+          <span dir="ltr">{publicConfig.messengerHomeserver}</span>
+        </p>
+      ) : null}
     </section>
   );
 }
