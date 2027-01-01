@@ -42,7 +42,9 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
       ...init.headers,
     },
     });
-  } catch {
+  } catch (caught) {
+    // Preserve cancellation so the auth session timeout can report it accurately.
+    if (caught instanceof DOMException && caught.name === 'AbortError') throw caught;
     throw new ApiError('ارتباط با سرور برقرار نشد.', 0);
   }
   let body: ApiResponse<T>;
